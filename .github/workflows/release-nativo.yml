@@ -85,7 +85,7 @@ jobs:
         with:
           node-version: '24.22.1'
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: motor
           path: dist
@@ -236,7 +236,7 @@ jobs:
         with:
           node-version: '24.22.1'
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: motor
           path: dist
@@ -333,17 +333,17 @@ jobs:
 
       # cada artefato na pasta em que o tools/release/anexos-da-release.js procura: o pacote
       # leve na raiz do dist, os da casca do macOS em dist/mac e os do Windows em dist/win
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: motor
           path: dist
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: mac
           path: dist/mac
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: win
           path: dist/win
