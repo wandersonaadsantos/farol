@@ -20,6 +20,14 @@ import { NOTAS_2_60_A_2_62 } from './release-notes-2.60-a-2.62.js';
 import { NOTAS_ATE_2_59 } from './release-notes-ate-2.59.js';
 
 const RELEASE_NOTES_RECENTES = [
+  ['2.80.2', [
+    'Segunda análise: quando outra pessoa dispensa o review do Farol sem commit novo, ele revisa de novo aquele commit, e o pedido de mudanças dessa rodada vai para Precisa de você',
+    'Sessão encerrada pelo sistema e erro 500 do GitHub viram falha passageira, e o reenvio da postagem não desiste mais',
+    'Config quebrado: o Farol não sobe e diz o motivo, em vez de apagar contas, políticas e perfis; o BOM do editor do Windows é aceito',
+    'Revisão: todo bloqueio traz o cenário e quem é afetado, regra da avaliação técnica não vira "convenção do repositório" e decisão de produto sai do parecer',
+    'Avaliação técnica opcional: repositório sem declaração técnica não gera mais ressalva',
+    'Robustez: o painel não derruba mais o motor, o pareamento não dá pista do código e a label de revisão só entra quando o modelo responde',
+  ]],
   ['2.80.1', [
     'Pedido de mudanças automático: o texto diz qual padrão técnico reprovou, mesmo quando não há arquivo e linha para citar',
     'Avaliação técnica: o achado que segura o merge não perde mais a vaga no relatório para sugestão de organização',

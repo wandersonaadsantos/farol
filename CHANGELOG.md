@@ -9,6 +9,31 @@ Convenção: cada versão tem uma linha de resumo e os grupos **Novidades**,
 o `publish-release.ps1` anexa sozinho o rodapé padrão (**Instalar / Atualizar**
 e **Anexos**, de `tools/release-footer.md`) e o título **Farol vX.Y.Z**.
 
+## v2.80.2
+
+Revisões que não caem mais por falha passageira, segunda análise quando um review é dispensado, e um config quebrado que não apaga mais a configuração.
+
+### Melhorias
+
+- **Segunda análise depois de dispensa:** quando outra pessoa dispensa o review do Farol sem commit novo (por exemplo "The merge-base changed after approval." ou um colega dispensando o pedido de mudanças), o Farol abre uma nova rodada naquele commit, com quem dispensou e a mensagem como contexto. O pedido de mudanças dessa rodada não sai sozinho por cima da dispensa: vai para Precisa de você, com o motivo.
+- **Bloqueio com defesa técnica:** todo pedido de mudanças traz o cenário concreto com arquivo e linha, quem é afetado e por que a correção resolve. Ponto sem isso vira observação, não bloqueio.
+- **Regra é do revisor, não do repositório:** a revisão não atribui mais ao time uma regra que vem da avaliação técnica ("a convenção do repositório exige").
+- **Decisão de produto fora do parecer:** item que é só escolha de produto sai dos motivos e do que segura o merge.
+- **Avaliação técnica opcional de verdade:** repositório sem declaração técnica não gera mais ressalva em todo PR.
+- **Label de revisão:** a `<conta>:revisando` só entra no PR quando o modelo começa a responder, e não pisca mais quando a assinatura está no limite.
+
+### Correções
+
+- **Sessão morta pelo sistema:** a sessão encerrada por sinal (por exemplo, falta de memória com várias revisões juntas) era tratada como falha desconhecida e parava esperando clique. Agora é passageira, tenta de novo sozinha, e a mensagem diz o sinal.
+- **Erro 500 do GitHub ao postar:** o review aprovado que falhava com HTTP 500 não armava reenvio e o PR podia ser mesclado sem ele. Agora o 500 é passageiro, e o reenvio não desiste: depois das tentativas rápidas, segue com recuo de 15 minutos até 6 horas. Só a recusa que não se resolve sozinha vai para Precisa de você.
+- **Config quebrado apagava a configuração:** um `config.json` presente e ilegível virava os padrões, e a primeira gravação regravava o arquivo, sumindo com contas, políticas e perfis. Agora o Farol não sobe e diz o motivo, sem tocar no arquivo. O BOM que o editor do Windows grava é aceito.
+- **Painel derrubava o motor:** um erro ao montar o estado depois de o painel conectar derrubava o processo inteiro. Agora só aquela conexão fecha.
+- **Pareamento:** a recusa do código é uma só e não diz mais se há código esperando nem quantas tentativas restam.
+- **Avaliação técnica recusada:** quando a sessão mandava o identificador errado do repositório, a ferramenta recusava todas as avaliações; o Farol agora grava o identificador certo.
+- **Credencial:** a sessão de revisão não lê mais o arquivo de credencial do Claude, nem pela leitura de arquivo nem pelo terminal.
+
+Fica de fora desta versão: no Farol nativo (macOS e Windows), quando o motor recusa um config ilegível, a janela mostra uma falha genérica, sem a frase do motivo.
+
 ## v2.80.1
 
 O pedido de mudanças automático diz qual padrão técnico reprovou, mesmo quando não há lugar para citar.
