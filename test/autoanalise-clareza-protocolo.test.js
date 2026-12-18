@@ -57,11 +57,11 @@ test('o exemplo orienta o modelo com JSON que o próprio leitor aceita', async (
   for (const campo of ['blockers', 'externalBlockers', 'coverageLimitations', 'tips']) {
     assert.ok(Array.isArray(exemplo[campo]), campo);
   }
-  const sinal = SELF.match(/^\s*(FAROL_CHECKPOINT: (\{"method":"read",.*\}))\r?$/m);
-  assert.ok(sinal, 'exemplo de contraprova de leitura restrita');
-  const prova = JSON.parse(sinal[2]);
+  const [prova] = exemplo.readChecks;
+  assert.equal(prova.method, 'read');
+  assert.ok(prova.quote && prova.line > 0);
   assert.ok(['confirmado', 'refutado', 'inconclusivo'].includes(prova.verdict));
   assert.equal(ler(JSON.stringify({ result: bruto })).reportMarkdown, exemplo.reportMarkdown);
-  assert.throws(() => ler(sinal[1] + '\n' + bruto), SyntaxError);
+  assert.throws(() => ler('FAROL_CHECKPOINT: ' + JSON.stringify(prova) + '\n' + bruto), SyntaxError);
   assert.throws(() => ler(JSON.stringify({ ...exemplo, approvable: !exemplo.approvable })), /contradizem/);
 });

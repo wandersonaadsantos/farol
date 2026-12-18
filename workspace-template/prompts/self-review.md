@@ -96,14 +96,13 @@ qualquer git e com isso impedia justamente a verificação que dá valor a esta 
 
 5. **Verifique o que decide.** No modo restrito, confira também o comportamento central do diff,
    mesmo se só houver pendências de QA ou Produto. Para cada hipótese, leia o patch inteiro,
-   confira a fonte e sinalize a contraprova em uma mensagem intermediária de texto simples.
-   Use o caminho exato do patch relativo ao repositório, sem prefixos de diretório, e a linha real.
-   Escolha o veredito pela evidência. Se não conseguir verificar, registre a limitação.
-   Exemplo fictício da mensagem intermediária, em uma linha e sem cerca de código:
-
-       FAROL_CHECKPOINT: {"method":"read","claim":"A função recusa o vazio","file":"src/exemplo.js","line":12,"verdict":"refutado","evidence":"A guarda só testa null e permite a string vazia."}
-
-   Faça a próxima leitura autorizada no mesmo turno. Não use o protocolo de Bash abaixo em modo restrito.
+   confira a fonte e inclua a contraprova no array `readChecks` do parecer.
+   Para `file`, use o caminho do PR, sem o prefixo `patches/`. Para `line`, use a linha numerada
+   na leitura de `patches/`, contando a partir de 1 e incluindo os cabeçalhos do diff na contagem.
+   Copie em `quote` a linha de código inteira, inclusive o sinal do diff quando houver, sem a numeração da ferramenta.
+   Em `claim`, escreva a hipótese. Em `evidence`, explique a relação entre código e hipótese.
+   O veredito de cada hipótese pode ser `confirmado`, `refutado` ou `inconclusivo`.
+   Sem prova possível, informe a limitação no relatório e use uma lista vazia. Nunca invente uma leitura.
 
    **Em modo sem restrição de ferramentas.** Toda afirmação que muda o veredito (um blocker, ou a prova de que
    o card foi atendido) precisa de checagem contra o código. Com 2 ou mais verificações
@@ -145,12 +144,14 @@ sobre `gh pr checks` ou `check-runs`) e nunca encerre com frase do tipo "aguardo
 
 Sua saída final deve ser **apenas um bloco JSON**, um único objeto RFC 8259 sem cerca Markdown, comentários, prefixo ou sufixo. O objeto completo precisa passar em JSON.parse.
 
-No modo de leitura restrita, separe as contraprovas da resposta final conforme o passo 5. No mesmo turno do marcador, chame a ferramenta de leitura permitida para conferir a próxima fonte ou rever o trecho determinante. Após o último marcador, aguarde essa leitura retornar e entregue o JSON sozinho no turno seguinte. Nunca inclua os marcadores nem outro objeto de saída na resposta final. As instruções do modo restrito prevalecem sobre exemplos com Bash e subagentes.
+No modo restrito, use apenas o campo `readChecks` para as contraprovas. Não envie marcadores separados.
+As instruções restritas prevalecem sobre os exemplos com Bash e subagentes. Fora desse modo, omita
+`readChecks` e siga o protocolo normal de verificação do passo 5.
 
 Exemplo sintático com dados fictícios. Substitua todos os valores pelo resultado da análise. Não copie o parecer do exemplo. Os campos card, cardMet e ciPassing admitem null quando desconhecidos. Para card identificado, use sua chave. Nos booleanos, use true ou false. Mantenha todas as regras de decisão, os achados e a estrutura completa do relatório abaixo.
 
 ```json
-{"pr":{"repo":"org/repo","number":0,"url":"URL","title":"Título","headSha":"sha"},"card":null,"cardMet":null,"ciPassing":null,"verdict":"needs_work","approvable":false,"summary":"Exemplo fictício de forma. A verificação foi inconclusiva.","blockers":["Exemplo de um bloqueio no código"],"externalBlockers":["Equipe de QA: falta o reteste integrado"],"coverageLimitations":["arquivo-nao-avaliado.ts"],"tips":["Sugestão e motivo"],"reportMarkdown":"# Relatório de exemplo\n\nO nome \"exemplo\" contém aspas.\n\n| Item | Estado |\n|---|---|\n| CI | Desconhecido |"}
+{"pr":{"repo":"org/repo","number":0,"url":"URL","title":"Título","headSha":"sha"},"card":null,"cardMet":null,"ciPassing":null,"verdict":"needs_work","approvable":false,"summary":"Exemplo fictício de forma. A verificação foi inconclusiva.","blockers":["Exemplo de um bloqueio no código"],"externalBlockers":["Equipe de QA: falta o reteste integrado"],"coverageLimitations":["arquivo-nao-avaliado.ts"],"tips":["Sugestão e motivo"],"reportMarkdown":"# Relatório de exemplo\n\nO nome \"exemplo\" contém aspas.\n\n| Item | Estado |\n|---|---|\n| CI | Desconhecido |","readChecks":[{"method":"read","file":"src/exemplo.js","line":3,"quote":"+if (valor === null) return false;","claim":"A função recusa o vazio","verdict":"refutado","evidence":"A guarda só testa null e permite a string vazia."}]}
 ```
 
 Em `summary`, resuma o parecer em uma ou duas frases em português do Brasil, com o motivo, o card e o risco. Em `tips`, use uma linha por sugestão acionável e ordene pelo ganho esperado.
