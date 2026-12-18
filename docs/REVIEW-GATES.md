@@ -1592,9 +1592,19 @@ explícito de saída é 32.768 tokens, acima da resposta serializada máxima. O 
 e suas exclusões entram no prompt. Cobertura exige conferir conteúdo e intervalos
 de cada resposta com a representação local, mesmo quando o observador global é o antigo.
 Ela comprova conteúdo disponibilizado, não compreensão ou persistência após compactação.
-Checkpoints de leitura usam `FAROL_CHECKPOINT` em texto principal, com `method:
-"read"`, depois da entrega da representação; o registro explicita que não houve execução
-de teste. Entradas de outra sessão ou head não contam e ausência fica desconhecida.
+Na autoanálise restrita, o bloco principal do provedor traz `readChecks` no mesmo
+JSON que o parecer. Cada item informa `method: "read"`, caminho relativo ao PR, linha
+da representação em `patches/` (a primeira é 1), texto dessa linha, hipótese, justificativa
+e veredito. O host exige a entrega integral anterior e compara os hashes da leitura e do
+manifesto com o arquivo. O texto citado é conferido localmente. O registro da contraprova
+guarda a justificativa, sem copiar a linha citada para um campo adicional.
+O resultado final sozinho não prova o evento do provedor. A lista precisa coincidir nos dois.
+Só o motor grava os registros de leitura na loja `self`, após reconferir o destino.
+Os marcadores antigos `FAROL_CHECKPOINT` continuam aceitos no stream.
+Ausência, lista incompleta ou evidência inconclusiva mantêm a verificação desconhecida.
+Uma refutação verificada prevalece. A troca do conteúdo reinicia a cobertura por arquivo.
+Cabeçalhos e linhas vazias não servem de prova. A confirmação restrita só vale na
+sessão que a produziu e não libera uma análise posterior do mesmo commit.
 Testes locais, CI, aprovação humana e QA continuam provas separadas. Esse modo
 não concede capacidade de publicar no GitHub nem permissão de integrar.
 

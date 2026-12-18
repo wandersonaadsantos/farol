@@ -20,6 +20,10 @@ import { NOTAS_2_60_A_2_62 } from './release-notes-2.60-a-2.62.js';
 import { NOTAS_ATE_2_59 } from './release-notes-ate-2.59.js';
 
 const RELEASE_NOTES_RECENTES = [
+  ['2.80.3', [
+    'Meus PRs recebe o parecer e as contraprovas na mesma resposta, com um modelo de JSON válido',
+    'A leitura restrita confere arquivo, linha e trecho antes de registrar a contraprova. Quando falta evidência, a verificação continua inconclusiva',
+  ]],
   ['2.80.2', [
     'Segunda análise: quando outra pessoa dispensa o review do Farol sem commit novo, ele revisa de novo aquele commit, e o pedido de mudanças dessa rodada vai para Precisa de você',
     'Sessão encerrada pelo sistema e erro 500 do GitHub viram falha passageira, e o reenvio da postagem não desiste mais',

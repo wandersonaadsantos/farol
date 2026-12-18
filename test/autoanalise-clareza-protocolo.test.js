@@ -41,3 +41,28 @@ test('o relatório abre com o head analisado e separa o que é de fora do PR', (
   assert.match(SELF, /\*\*Head analisado\*\*/);
   assert.match(SELF, /\*\*Fora do PR\*\*/);
 });
+
+test('o exemplo orienta o modelo com JSON que o próprio leitor aceita', async () => {
+  const { parseSelfResult } = await import('../lib/engine/selfpr.js');
+  const { parseEnvelope } = await import('../lib/engine/session.js');
+  const bloco = SELF.match(/^```json\r?\n([^\r\n]+)\r?\n```/m);
+  assert.ok(bloco, 'a saída de exemplo precisa caber em uma linha de JSON');
+  const bruto = bloco[1];
+  const exemplo = JSON.parse(bruto);
+  const ler = texto => parseSelfResult({ parseEnvelope: t => parseEnvelope(null, t) }, texto);
+  const resultado = ler(bruto);
+  assert.equal(resultado.reportMarkdown, exemplo.reportMarkdown);
+  assert.match(resultado.reportMarkdown, /\n/);
+  assert.match(resultado.reportMarkdown, /"/);
+  for (const campo of ['blockers', 'externalBlockers', 'coverageLimitations', 'tips']) {
+    assert.ok(Array.isArray(exemplo[campo]), campo);
+  }
+  assert.match(SELF, /comportamento exigido pelo card ou pelo contrato do PR/);
+  const [prova] = exemplo.readChecks;
+  assert.equal(prova.method, 'read');
+  assert.ok(prova.quote && prova.line > 0);
+  assert.ok(['confirmado', 'refutado', 'inconclusivo'].includes(prova.verdict));
+  assert.equal(ler(JSON.stringify({ result: bruto })).reportMarkdown, exemplo.reportMarkdown);
+  assert.throws(() => ler('FAROL_CHECKPOINT: ' + JSON.stringify(prova) + '\n' + bruto), SyntaxError);
+  assert.throws(() => ler(JSON.stringify({ ...exemplo, approvable: !exemplo.approvable })), /contradizem/);
+});

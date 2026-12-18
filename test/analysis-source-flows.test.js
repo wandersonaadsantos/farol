@@ -9,6 +9,7 @@ process.env.FAROL_HOME = home;
 const { Engine } = await import('../server.js');
 const { sourceRuntime } = await import('../lib/engine/analysis-source.js');
 const { PROFILE_FILE } = await import('../lib/technical-review/profiles.js');
+const { restrictedCheckpoint } = await import('../lib/engine/self-read-proof.js');
 const { observeReadEvent } = await import('../lib/engine/read-evidence.js');
 const { qualityOf } = await import('../lib/engine/selfpr.js');
 const io = (await import('../lib/io.js')).default;
@@ -67,7 +68,7 @@ function assertPrepared(prompt, session) {
 }
 
 test('requisição normal e restrita atravessam fila, fonte fixada e observação sem aprovar verificações ausentes', async () => {
-  for (const isolation of [undefined, 'restricted-read']) {
+  for (const [isolation, proof] of [[undefined, false], ['restricted-read', false], ['restricted-read', true]]) {
     const e = setup(); e.tokenFor = () => 'fixture-token';
     const handle = source(); handle.manifest.files = files.map(f => ({ ...f, patchStatus: 'available' }));
     handle.reader = { tree: async () => ({ complete: true, entries: [{ path: 'src/a.js', readable: true, mode: '100644' }] }),
@@ -88,6 +89,13 @@ test('requisição normal e restrita atravessam fila, fonte fixada e observaçã
           filePath, content, startLine: 1, numLines: 3 } }, message: { content: [{ type: 'tool_result',
           tool_use_id: 'r1', content: content.split('\n').map((line, i) => `${i + 1}→${line}`).join('\n') }] } });
         assert.equal(session.filesRead.size, 1);
+        if (proof) {
+          assert.match(prompt, /readChecks/);
+          const text = JSON.stringify({ ...selfResult(), readChecks: [{ method: 'read', file: 'src/a.js',
+            line: 3, quote: '+new', claim: 'Substitui o valor', evidence: 'O patch troca old por new.', verdict: 'confirmado' }] });
+          restrictedCheckpoint(e, opts, text);
+          return { text };
+        }
       } else assertPrepared(prompt, session);
       return { text: JSON.stringify(selfResult()) };
     };
@@ -95,8 +103,9 @@ test('requisição normal e restrita atravessam fila, fonte fixada e observaçã
     assert.equal(e.activeReviews.size, 0);
     assert.equal(handle.releases(), 1);
     if (isolation) {
-      assert.equal(e.selfAnalyses[pr.key].observed.verification.status, 'unknown');
-      assert.equal(qualityOf(e.selfAnalyses[pr.key]).status, 'inconclusive');
+      const analysis = e.selfAnalyses[pr.key];
+      assert.equal(analysis.observed.verification.status, proof ? 'satisfied' : 'unknown');
+      assert.equal(qualityOf(analysis).status, proof ? 'eligible' : 'inconclusive');
     }
   }
 });

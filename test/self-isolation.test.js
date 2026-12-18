@@ -77,9 +77,11 @@ test('provedor incompatível, MCP, retomada e snapshot forjado não iniciam fall
   ]) await assert.rejects(restrictedLaunch(opts, auth, {}));
 });
 
-test('verificação restrita só usa leitura entregue da sessão e do head; ausência não dispensa contraprova', () => {
+test('verificação restrita só usa leitura entregue da sessão e do head; ausência não dispensa contraprova', t => {
   const head = 'a'.repeat(40), id = 's-test';
-  const session = { checkpoint: 'self', headSha: head, pr: { key: 'fixture/repo#491' }, filesRead: new Set() };
+  const key = 'fixture/repo#491-' + path.basename(base);
+  t.after(() => fs.rm(checkpointPath(key, 'self'), { force: true }));
+  const session = { checkpoint: 'self', headSha: head, pr: { key }, filesRead: new Set() };
   const e = { activeReviews: new Map([[id, session]]) }, opts = { id, selfIsolation: {} };
   const entry = { method: 'read', file: 'src/a.js', claim: 'Contraprova estática', verdict: 'confirmado', evidence: 'O ramo rejeita a entrada.' };
   restrictedCheckpoint(e, opts, 'FAROL_CHECKPOINT: invalid');
