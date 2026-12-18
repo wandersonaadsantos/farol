@@ -94,7 +94,18 @@ qualquer git e com isso impedia justamente a verificação que dá valor a esta 
    factual. Ele não posta nada, é o comportamento esperado. Em PR grande, dispare **um por lote**
    e consolide você mesmo, aplicando o gate de blocker uma vez só sobre o conjunto.
 
-5. **Verifique o que decide.** Toda afirmação que muda o veredito (um blocker, ou a prova de que
+5. **Verifique o que decide.** No modo restrito, confira também o comportamento central do diff,
+   mesmo se só houver pendências de QA ou Produto. Para cada hipótese, leia o patch inteiro,
+   confira a fonte e sinalize a contraprova em uma mensagem intermediária de texto simples.
+   Use o caminho exato do patch relativo ao repositório, sem prefixos de diretório, e a linha real.
+   Escolha o veredito pela evidência. Se não conseguir verificar, registre a limitação.
+   Exemplo fictício da mensagem intermediária, em uma linha e sem cerca de código:
+
+       FAROL_CHECKPOINT: {"method":"read","claim":"A função recusa o vazio","file":"src/exemplo.js","line":12,"verdict":"refutado","evidence":"A guarda só testa null e permite a string vazia."}
+
+   Faça a próxima leitura autorizada no mesmo turno. Não use o protocolo de Bash abaixo em modo restrito.
+
+   **Em modo sem restrição de ferramentas.** Toda afirmação que muda o veredito (um blocker, ou a prova de que
    o card foi atendido) precisa de checagem contra o código. Com 2 ou mais verificações
    independentes, dispare um subagente `claim-verifier` por verificação, em paralelo. Ao
    estabelecer um veredito, **emita o marcador na SUA sessão**, num Bash (use `true` se não houver
@@ -132,25 +143,17 @@ espera:** leia o estado dos checks uma vez e registre como está (inclusive `pen
 comando em segundo plano (`run_in_background`), nunca faça laço de espera (`until`/`sleep`/`watch`
 sobre `gh pr checks` ou `check-runs`) e nunca encerre com frase do tipo "aguardo o resultado".
 
-Sua saída final deve ser **apenas um bloco JSON** (sem texto antes ou depois, sem cerca de código),
-neste schema:
+Sua saída final deve ser **apenas um bloco JSON**, um único objeto RFC 8259 sem cerca Markdown, comentários, prefixo ou sufixo. O objeto completo precisa passar em JSON.parse.
 
+No modo de leitura restrita, separe as contraprovas da resposta final conforme o passo 5. No mesmo turno do marcador, chame a ferramenta de leitura permitida para conferir a próxima fonte ou rever o trecho determinante. Após o último marcador, aguarde essa leitura retornar e entregue o JSON sozinho no turno seguinte. Nunca inclua os marcadores nem outro objeto de saída na resposta final. As instruções do modo restrito prevalecem sobre exemplos com Bash e subagentes.
+
+Exemplo sintático com dados fictícios. Substitua todos os valores pelo resultado da análise. Não copie o parecer do exemplo. Os campos card, cardMet e ciPassing admitem null quando desconhecidos. Para card identificado, use sua chave. Nos booleanos, use true ou false. Mantenha todas as regras de decisão, os achados e a estrutura completa do relatório abaixo.
+
+```json
+{"pr":{"repo":"org/repo","number":0,"url":"URL","title":"Título","headSha":"sha"},"card":null,"cardMet":null,"ciPassing":null,"verdict":"needs_work","approvable":false,"summary":"Exemplo fictício de forma. A verificação foi inconclusiva.","blockers":["Exemplo de um bloqueio no código"],"externalBlockers":["Equipe de QA: falta o reteste integrado"],"coverageLimitations":["arquivo-nao-avaliado.ts"],"tips":["Sugestão e motivo"],"reportMarkdown":"# Relatório de exemplo\n\nO nome \"exemplo\" contém aspas.\n\n| Item | Estado |\n|---|---|\n| CI | Desconhecido |"}
 ```
-{
-  "pr": { "repo": "org/repo", "number": 0, "url": "...", "title": "...", "headSha": "..." },
-  "card": "BT-XXX" | null,
-  "cardMet": true | false | null,
-  "ciPassing": true | false | null,
-  "verdict": "approvable" | "needs_work",
-  "approvable": true | false,
-  "summary": "1-2 frases em pt-BR: o veredito e o porquê, ancorado no card e no risco",
-  "blockers": ["o que impede a aprovação hoje e se resolve com commit no PR (lista vazia se não houver)"],
-  "externalBlockers": ["Quem resolve: o que falta — o que trava a aprovação e mora fora do PR (lista vazia se não houver)"],
-  "coverageLimitations": ["caminho/do/arquivo que você abriu mas não conseguiu avaliar"],
-  "tips": ["dica de melhoria acionável, ordenada por ganho; cada uma em 1 linha, com o porquê"],
-  "reportMarkdown": "relatório completo pro autor, formato abaixo"
-}
-```
+
+Em `summary`, resuma o parecer em uma ou duas frases em português do Brasil, com o motivo, o card e o risco. Em `tips`, use uma linha por sugestão acionável e ordene pelo ganho esperado.
 
 ### Regras de forma (o app RECUSA o envelope que não cumprir)
 
@@ -232,3 +235,9 @@ travou. Erro fatal que impeça a análise: devolva o JSON mesmo assim, com `verd
 `approvable: false`, `blockers` explicando a falha e `reportMarkdown` contando o que aconteceu.
 Não invente cobertura nem verificação pra fechar o relatório: o app mede isso por conta própria e
 a divergência só faria você parecer menos confiável do que é.
+
+## Serialização da resposta final
+
+Finalize com uma única linha de JSON válido. Use reportMarkdown como uma string, com \n para as quebras de linha, \" para as aspas duplas internas e \\ para barras invertidas. Aplique o mesmo escape a todos os textos. Não use quebras de linha literais em strings. Não use uniões com barra vertical entre valores, vírgulas finais nem escapes de Markdown inválidos em JSON. Não coloque o relatório fora do objeto.
+
+Verifique em silêncio se o objeto inteiro seria aceito por JSON.parse e se contém todos os campos obrigatórios. O primeiro caractere da mensagem final deve ser { e o último deve ser }. Nenhum marcador de contraprova na mensagem final. Não altere o parecer para satisfazer o formato.
