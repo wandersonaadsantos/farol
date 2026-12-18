@@ -9,6 +9,16 @@ Convenção: cada versão tem uma linha de resumo e os grupos **Novidades**,
 o `publish-release.ps1` anexa sozinho o rodapé padrão (**Instalar / Atualizar**
 e **Anexos**, de `tools/release-footer.md`) e o título **Farol vX.Y.Z**.
 
+## v2.80.3
+
+A autoanálise em Meus PRs passa a receber o parecer e as contraprovas de leitura em uma única resposta.
+
+### Correções
+
+- O exemplo de relatório agora usa JSON válido e mostra como escrever aspas e quebras de linha. Isso reduz as recusas por erro de formato.
+- Na leitura restrita, o Farol confere o trecho citado no arquivo que entregou ao Claude ou ao Codex antes de registrar a contraprova. A verificação pode ser confirmada mesmo quando o assistente envia apenas a resposta final.
+- Sem leitura completa, com um trecho divergente ou com valores ocultos no arquivo, a verificação continua inconclusiva. Os relatórios anteriores permanecem como foram registrados.
+
 ## v2.80.2
 
 Revisões que não caem mais por falha passageira, segunda análise quando um review é dispensado, e um config quebrado que não apaga mais a configuração.
