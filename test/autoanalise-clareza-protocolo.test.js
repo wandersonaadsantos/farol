@@ -57,6 +57,7 @@ test('o exemplo orienta o modelo com JSON que o próprio leitor aceita', async (
   for (const campo of ['blockers', 'externalBlockers', 'coverageLimitations', 'tips']) {
     assert.ok(Array.isArray(exemplo[campo]), campo);
   }
+  assert.match(SELF, /comportamento exigido pelo card ou pelo contrato do PR/);
   const [prova] = exemplo.readChecks;
   assert.equal(prova.method, 'read');
   assert.ok(prova.quote && prova.line > 0);

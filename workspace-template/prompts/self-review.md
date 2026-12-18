@@ -100,8 +100,10 @@ qualquer git e com isso impedia justamente a verificação que dá valor a esta 
    Para `file`, use o caminho do PR, sem o prefixo `patches/`. Para `line`, use a linha numerada
    na leitura de `patches/`, contando a partir de 1 e incluindo os cabeçalhos do diff na contagem.
    Copie em `quote` a linha de código inteira, inclusive o sinal do diff quando houver, sem a numeração da ferramenta.
-   Em `claim`, escreva a hipótese. Em `evidence`, explique a relação entre código e hipótese.
-   O veredito de cada hipótese pode ser `confirmado`, `refutado` ou `inconclusivo`.
+   Em `claim`, escreva o comportamento exigido pelo card ou pelo contrato do PR.
+   Em `evidence`, explique como o código trata o contraexemplo que você procurou.
+   Use `confirmado` quando a prova sustenta o requisito, `refutado` quando o código o contradiz
+   e `inconclusivo` quando a leitura não permite decidir. Um defeito descartado não é um requisito refutado.
    Sem prova possível, informe a limitação no relatório e use uma lista vazia. Nunca invente uma leitura.
 
    **Em modo sem restrição de ferramentas.** Toda afirmação que muda o veredito (um blocker, ou a prova de que
