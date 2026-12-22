@@ -56,6 +56,19 @@ test('normalizeIssue preserva sete critérios de conclusão e a descrição orig
   assert.equal(card.description, description);
 });
 
+test('sub-título dentro dos critérios não encerra a seção', () => {
+  assert.deepEqual(sectionsFrom('## Critérios de aceite\n### Cenário 1\n- a\n### Cenário 2\n- b').criteria, ['a', 'b']);
+  assert.deepEqual(sectionsFrom('h2. Critérios de aceite\nh3. Cenário 1\n- a\nh3. Cenário 2\n- b').criteria, ['a', 'b']);
+});
+
+test('lista numerada do wiki não encerra a seção aberta em wiki', () => {
+  assert.deepEqual(sectionsFrom('h2. Critérios de aceite\n# um\n# dois\n* tres\nh2. Entrega integrada\n- fora').criteria, ['tres']);
+});
+
+test('seção aberta sem marcação termina no título de nível dois', () => {
+  assert.deepEqual(sectionsFrom('Critérios de aceite\n- dentro\n### Cenário\n- ainda dentro\n## Entrega integrada\n- fora').criteria, ['dentro', 'ainda dentro']);
+});
+
 test('prosa longa que menciona critérios de conclusão não abre seção', () => {
   const description = `Uma explicação extensa descreve como os critérios de conclusão serão avaliados durante a revisão de toda a entrega, sem representar um cabeçalho.\n- item de contexto`;
   assert.deepEqual(sectionsFrom(description), { criteria: [], scope: [], outOfScope: [] });
